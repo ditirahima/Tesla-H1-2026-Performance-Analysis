@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tesla H1 2026 Strategic Dashboard | Brand Color Dark Theme</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --tesla-red:#E31937;
+      --tesla-black:#000000;
+      --tesla-white:#FFFFFF;
+      --cool-gray-4:#C9CBCC;
+      --cool-gray-7:#AEB0B2;
+      --cool-gray-11:#717074;
+      --bg:#000000;
+      --panel:#111111;
+      --panel2:#1B1B1B;
+      --panel3:#242424;
+      --line:#3A3A3A;
+      --text:#FFFFFF;
+      --muted:#C9CBCC;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%,rgba(227,25,55,.22),transparent 26%),
+        linear-gradient(135deg,#000000 0%,#0b0b0b 42%,#171717 100%);
+      color:var(--text);
+    }
+    .shell{max-width:1440px;margin:0 auto;padding:30px}
+    .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
+    .brandmark{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+    .brand-t{
+      width:44px;height:44px;border:2px solid var(--tesla-red);border-radius:50%;display:grid;place-items:center;
+      color:var(--tesla-red);font-size:28px;font-weight:900;letter-spacing:-2px;background:#070707;
+      box-shadow:0 0 30px rgba(227,25,55,.20);
+    }
+    .wordmark{font-size:28px;letter-spacing:.42em;font-weight:800;color:var(--tesla-white);line-height:1}
+    h1{margin:0 0 8px;font-size:24px;letter-spacing:.2px}
+    .subtitle{color:var(--muted);line-height:1.55;max-width:930px}
+    .badge{border:1px solid rgba(227,25,55,.65);background:rgba(227,25,55,.15);padding:9px 13px;border-radius:999px;color:#fff;font-weight:800;white-space:nowrap}
+    .palette{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+    .swatch{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 10px;color:var(--cool-gray-4);font-size:12px;font-weight:700}
+    .swatch b{color:#fff}
+    .redline{height:4px;background:var(--tesla-red);border-radius:999px;margin-bottom:18px;box-shadow:0 0 22px rgba(227,25,55,.35)}
+    .grid{display:grid;gap:18px}
+    .kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.42)}
+    .kpi-title{font-size:13px;color:var(--cool-gray-4);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+    .kpi-value{font-size:24px;font-weight:850;color:var(--tesla-red)}
+    .kpi-note{font-size:12px;color:var(--cool-gray-7);margin-top:8px;line-height:1.35}
+    .main{grid-template-columns:1.35fr .9fr}
+    .two{grid-template-columns:1fr 1fr;margin-top:18px}
+    .section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;border-left:4px solid var(--tesla-red);padding-left:10px}
+    .section-title h2{font-size:17px;margin:0}
+    select,button{background:#080808;color:var(--tesla-white);border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:none}
+    button{cursor:pointer;font-weight:750}
+    button.active{border-color:var(--tesla-red);background:rgba(227,25,55,.16);color:#fff}
+    canvas{width:100%!important;max-height:360px}
+    .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{background:var(--tesla-red);color:var(--tesla-white);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    td{background:rgba(27,27,27,.72);color:var(--cool-gray-4)}
+    tr:nth-child(even) td{background:rgba(36,36,36,.72)}
+    td.num{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+    .pill{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:800}
+    .high{background:rgba(227,25,55,.18);color:#fff;border:1px solid rgba(227,25,55,.55)}
+    .medium{background:rgba(174,176,178,.18);color:#fff;border:1px solid rgba(174,176,178,.45)}
+    .low{background:rgba(201,203,204,.12);color:#fff;border:1px solid rgba(201,203,204,.40)}
+    .insights{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:4px}
+    .insight{border:1px solid var(--line);background:rgba(17,17,17,.78);border-radius:14px;padding:12px}
+    .insight strong{display:block;margin-bottom:6px;color:#fff}
+    .insight span{color:var(--cool-gray-4);font-size:13px;line-height:1.45}
+    .footer{margin-top:18px;color:var(--cool-gray-7);font-size:12px;line-height:1.5}
+    @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.main,.two{grid-template-columns:1fr}}
+    @media(max-width:760px){.shell{padding:16px}.kpis{grid-template-columns:1fr}.topbar{display:block}.badge{display:inline-block;margin-top:12px}.insights{grid-template-columns:1fr}.wordmark{letter-spacing:.28em}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <div class="brandmark"><div class="brand-t">T</div><div class="wordmark">TESLA</div></div>
+        <h1>Global Brand Dashboard | Jan-Jun 2026</h1>
+        <div class="subtitle">
+          Brand-color dark dashboard using Tesla black, white, Tesla Red, and cool gray accents. Data basis remains Tesla official Q1 2026 results plus Q2/monthly/category/nation modeled run-rate for management reporting.
+        </div>
+      </div>
+      <div class="badge">USD millions</div>
+    </div>
+
+    <div class="palette">
+      <div class="swatch"><b>Black</b> #000000</div>
+      <div class="swatch"><b>White</b> #FFFFFF</div>
+      <div class="swatch"><b>Tesla Red</b> #E31937</div>
+      <div class="swatch"><b>Cool Gray 11</b> #717074</div>
+      <div class="swatch"><b>Cool Gray 7</b> #AEB0B2</div>
+      <div class="swatch"><b>Cool Gray 4</b> #C9CBCC</div>
+    </div>
+    <div class="redline"></div>
+
+    <div class="grid kpis">
+      <div class="card"><div class="kpi-title">H1 Revenue</div><div class="kpi-value" id="revKpi"></div><div class="kpi-note">Q1 actual + Q2 modeled</div></div>
+      <div class="card"><div class="kpi-title">Gross Profit</div><div class="kpi-value" id="grossKpi"></div><div class="kpi-note">Segment-level profit pool</div></div>
+      <div class="card"><div class="kpi-title">Gross Margin</div><div class="kpi-value" id="grossMarginKpi"></div><div class="kpi-note">Automotive, energy, services blend</div></div>
+      <div class="card"><div class="kpi-title">Operating Income</div><div class="kpi-value" id="opKpi"></div><div class="kpi-note">After opex intensity</div></div>
+      <div class="card"><div class="kpi-title">Operating Margin</div><div class="kpi-value" id="opMarginKpi"></div><div class="kpi-note">AI/R&D investment watch</div></div>
+      <div class="card"><div class="kpi-title">Q2 vs Q1 Growth</div><div class="kpi-value" id="growthKpi"></div><div class="kpi-note">Sequential revenue momentum</div></div>
+    </div>
+
+    <div class="grid main">
+      <div class="card">
+        <div class="section-title">
+          <h2>Monthly Revenue, Gross Profit and Operating Income</h2>
+          <select id="metricToggle">
+            <option value="all">All metrics</option>
+            <option value="revenue">Revenue only</option>
+            <option value="gross">Gross profit only</option>
+            <option value="op">Operating income only</option>
+          </select>
+        </div>
+        <canvas id="monthlyChart"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-title"><h2>Executive Insights</h2></div>
+        <div class="insights">
+          <div class="insight"><strong>Scale engine</strong><span>Automotive remains the revenue base, led by Model 3/Y and supported by pricing, mix, credits and leasing.</span></div>
+          <div class="insight"><strong>Margin lever</strong><span>Energy generation and storage has the strongest modeled gross margin and should remain a major H2 expansion priority.</span></div>
+          <div class="insight"><strong>Services watch</strong><span>Services and Other is growing quickly, but margin remains thin, so attach-rate discipline matters.</span></div>
+          <div class="insight"><strong>Strategic risk</strong><span>Higher AI, Robotaxi and Optimus investment can pressure operating margin without milestone-based capital control.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <div class="section-title"><h2>Category Revenue vs Gross Profit</h2></div>
+        <canvas id="categoryChart"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-title"><h2>Revenue by Nation</h2></div>
+        <canvas id="nationChart"></canvas>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <div class="section-title">
+          <h2>Category Scorecard</h2>
+          <div class="btnrow">
+            <button class="active" id="sortRevenue">Sort Revenue</button>
+            <button id="sortMargin">Sort Margin</button>
+          </div>
+        </div>
+        <table id="categoryTable"></table>
+      </div>
+      <div class="card">
+        <div class="section-title"><h2>Strategic Priority Register</h2></div>
+        <table>
+          <thead><tr><th>Priority</th><th>Theme</th><th>Recommended Action</th><th>Impact</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill high">High</span></td><td>Margin protection</td><td>Separate price/mix impact from one-time warranty and tariff benefits.</td><td>Cleaner gross margin planning</td></tr>
+            <tr><td><span class="pill high">High</span></td><td>Energy growth</td><td>Accelerate Megapack capacity ramp while controlling delivery execution risk.</td><td>Higher-margin growth</td></tr>
+            <tr><td><span class="pill high">High</span></td><td>AI and autonomy</td><td>Fund Robotaxi, Optimus and AI compute through milestone gates.</td><td>Controlled opex intensity</td></tr>
+            <tr><td><span class="pill medium">Medium</span></td><td>Services monetization</td><td>Increase FSD subscription, charging, insurance and service attach rates.</td><td>Recurring revenue lift</td></tr>
+            <tr><td><span class="pill medium">Medium</span></td><td>Geographic mix</td><td>Protect US and China scale while improving Europe inventory turns.</td><td>Lower concentration risk</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">
+      Brand theme applied: black, white, Tesla Red #E31937, and cool grays. The T symbol here is a dashboard treatment, not an embedded official logo file.
+    </div>
+  </div>
+
+<script>
+const monthly = [
+  {month:"Jan-2026", status:"Q1 Actual", revenue:6940.0, gross:1463.2, grossMargin:0.2108, operating:291.7, opMargin:0.0420},
+  {month:"Feb-2026", status:"Q1 Actual", revenue:7387.7, gross:1557.6, grossMargin:0.2108, operating:310.5, opMargin:0.0420},
+  {month:"Mar-2026", status:"Q1 Actual", revenue:8059.3, gross:1699.2, grossMargin:0.2108, operating:338.8, opMargin:0.0420},
+  {month:"Apr-2026", status:"Q2 Modeled", revenue:8106.4, gross:1654.5, grossMargin:0.2041, operating:364.9, opMargin:0.0450},
+  {month:"May-2026", status:"Q2 Modeled", revenue:8629.3, gross:1761.2, grossMargin:0.2041, operating:388.4, opMargin:0.0450},
+  {month:"Jun-2026", status:"Q2 Modeled", revenue:9413.8, gross:1921.4, grossMargin:0.2041, operating:423.6, opMargin:0.0450}
+];
+
+let categories = [
+  {category:"Model 3/Y Vehicle Sales", segment:"Automotive", revenue:25998.4, gross:5308.5, margin:0.2042, mix:0.5357, note:"Scale engine; demand and ASP management"},
+  {category:"Other Vehicles, Leasing & Credits", segment:"Automotive", revenue:9615.8, gross:1864.1, margin:0.1939, mix:0.1981, note:"Lower-volume mix; Cybertruck, Semi, leasing and credits"},
+  {category:"Energy Generation & Storage", segment:"Energy", revenue:4868.1, gross:1886.8, margin:0.3876, mix:0.1003, note:"High-margin growth runway"},
+  {category:"Services & Other", segment:"Services", revenue:8054.2, gross:997.7, margin:0.1239, mix:0.1660, note:"Fast growth, margin improvement needed"}
+];
+
+const nations = [
+  {nation:"United States", region:"North America", revenue:20385.3, gross:4224.0, mix:0.4200},
+  {nation:"China", region:"Asia Pacific", revenue:10678.0, gross:2212.6, mix:0.2200},
+  {nation:"Germany", region:"Europe", revenue:3882.9, gross:804.6, mix:0.0800},
+  {nation:"United Kingdom", region:"Europe", revenue:1941.5, gross:402.3, mix:0.0400},
+  {nation:"Canada", region:"North America", revenue:1941.5, gross:402.3, mix:0.0400},
+  {nation:"Norway", region:"Europe", revenue:1456.1, gross:301.7, mix:0.0300},
+  {nation:"France", region:"Europe", revenue:1456.1, gross:301.7, mix:0.0300},
+  {nation:"Netherlands", region:"Europe", revenue:1213.4, gross:251.4, mix:0.0250},
+  {nation:"Australia", region:"Asia Pacific", revenue:970.7, gross:201.1, mix:0.0200},
+  {nation:"Japan", region:"Asia Pacific", revenue:970.7, gross:201.1, mix:0.0200},
+  {nation:"Rest of World", region:"Mixed", revenue:3640.2, gross:754.3, mix:0.0750}
+];
+
+const fmt = new Intl.NumberFormat("en-US", {maximumFractionDigits:1});
+const money = n => "$" + fmt.format(n) + "M";
+const pct = n => (n*100).toFixed(1) + "%";
+
+const totalRevenue = monthly.reduce((a,b)=>a+b.revenue,0);
+const totalGross = monthly.reduce((a,b)=>a+b.gross,0);
+const totalOperating = monthly.reduce((a,b)=>a+b.operating,0);
+const grossMargin = totalGross / totalRevenue;
+const opMargin = totalOperating / totalRevenue;
+const q2Revenue = monthly.slice(3).reduce((a,b)=>a+b.revenue,0);
+const q1Revenue = monthly.slice(0,3).reduce((a,b)=>a+b.revenue,0);
+const q2Growth = q2Revenue / q1Revenue - 1;
+
+revKpi.textContent = money(totalRevenue);
+grossKpi.textContent = money(totalGross);
+grossMarginKpi.textContent = pct(grossMargin);
+opKpi.textContent = money(totalOperating);
+opMarginKpi.textContent = pct(opMargin);
+growthKpi.textContent = pct(q2Growth);
+
+Chart.defaults.color = "#C9CBCC";
+Chart.defaults.borderColor = "rgba(201,203,204,.16)";
+Chart.defaults.font.family = "Arial, Helvetica, sans-serif";
+
+const brand = {
+  red:"#E31937",
+  white:"#FFFFFF",
+  gray4:"#C9CBCC",
+  gray7:"#AEB0B2",
+  gray11:"#717074",
+  panel:"#111111",
+  black:"#000000"
+};
+
+const monthlyChart = new Chart(document.getElementById("monthlyChart"), {
+  type:"line",
+  data:{
+    labels:monthly.map(d=>d.month),
+    datasets:[
+      {label:"Revenue", data:monthly.map(d=>d.revenue), borderColor:brand.red, backgroundColor:"rgba(227,25,55,.16)", fill:true, tension:.35, pointBackgroundColor:brand.red, pointBorderColor:brand.white},
+      {label:"Gross Profit", data:monthly.map(d=>d.gross), borderColor:brand.gray4, backgroundColor:"rgba(201,203,204,.10)", fill:true, tension:.35, pointBackgroundColor:brand.gray4, pointBorderColor:brand.black},
+      {label:"Operating Income", data:monthly.map(d=>d.operating), borderColor:brand.white, backgroundColor:"rgba(255,255,255,.06)", fill:true, tension:.35, pointBackgroundColor:brand.white, pointBorderColor:brand.red}
+    ]
+  },
+  options:{
+    responsive:true,
+    interaction:{mode:"index",intersect:false},
+    plugins:{legend:{position:"bottom",labels:{color:brand.gray4}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+": "+money(ctx.raw)}}},
+    scales:{x:{grid:{color:"rgba(201,203,204,.08)"}},y:{grid:{color:"rgba(201,203,204,.10)"},ticks:{callback:v=>"$"+fmt.format(v)+"M"}}}
+  }
+});
+
+document.getElementById("metricToggle").addEventListener("change", e => {
+  const v = e.target.value;
+  monthlyChart.data.datasets[0].hidden = !(v === "all" || v === "revenue");
+  monthlyChart.data.datasets[1].hidden = !(v === "all" || v === "gross");
+  monthlyChart.data.datasets[2].hidden = !(v === "all" || v === "op");
+  monthlyChart.update();
+});
+
+new Chart(document.getElementById("categoryChart"), {
+  type:"bar",
+  data:{
+    labels:categories.map(d=>d.category),
+    datasets:[
+      {label:"Revenue", data:categories.map(d=>d.revenue), backgroundColor:"rgba(227,25,55,.88)", borderColor:brand.red, borderWidth:1},
+      {label:"Gross Profit", data:categories.map(d=>d.gross), backgroundColor:"rgba(174,176,178,.78)", borderColor:brand.gray4, borderWidth:1}
+    ]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{position:"bottom",labels:{color:brand.gray4}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+": "+money(ctx.raw)}}},
+    scales:{y:{grid:{color:"rgba(201,203,204,.10)"},ticks:{callback:v=>"$"+fmt.format(v)+"M"}},x:{grid:{display:false},ticks:{maxRotation:22,minRotation:0}}}
+  }
+});
+
+new Chart(document.getElementById("nationChart"), {
+  type:"bar",
+  data:{
+    labels:nations.map(d=>d.nation),
+    datasets:[{label:"Revenue",data:nations.map(d=>d.revenue),backgroundColor:"rgba(227,25,55,.86)",borderColor:brand.gray11,borderWidth:1}]
+  },
+  options:{
+    indexAxis:"y",
+    responsive:true,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>"Revenue: "+money(ctx.raw)}}},
+    scales:{x:{grid:{color:"rgba(201,203,204,.10)"},ticks:{callback:v=>"$"+fmt.format(v)+"M"}},y:{grid:{display:false}}}
+  }
+});
+
+function renderCategoryTable(sortBy="revenue") {
+  const data = [...categories].sort((a,b)=> sortBy === "margin" ? b.margin-a.margin : b.revenue-a.revenue);
+  document.getElementById("categoryTable").innerHTML = `
+    <thead><tr><th>Category</th><th>Segment</th><th>Revenue</th><th>Gross Profit</th><th>Margin</th><th>Mix</th><th>Note</th></tr></thead>
+    <tbody>${data.map(d=>`<tr><td>${d.category}</td><td>${d.segment}</td><td class="num">${money(d.revenue)}</td><td class="num">${money(d.gross)}</td><td class="num">${pct(d.margin)}</td><td class="num">${pct(d.mix)}</td><td>${d.note}</td></tr>`).join("")}</tbody>`;
+}
+renderCategoryTable();
+
+document.getElementById("sortRevenue").onclick = () => {
+  document.getElementById("sortRevenue").classList.add("active");
+  document.getElementById("sortMargin").classList.remove("active");
+  renderCategoryTable("revenue");
+};
+document.getElementById("sortMargin").onclick = () => {
+  document.getElementById("sortMargin").classList.add("active");
+  document.getElementById("sortRevenue").classList.remove("active");
+  renderCategoryTable("margin");
+};
+</script>
+</body>
+</html>
